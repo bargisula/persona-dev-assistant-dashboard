@@ -1,0 +1,72 @@
+
+# 在 app.py 中加入以下程式碼
+
+# === 在導入區域加入 ===
+try:
+    from advanced_persona_features import PersonaManager, IntelligentAdvisor
+    ADVANCED_FEATURES_AVAILABLE = True
+except ImportError:
+    ADVANCED_FEATURES_AVAILABLE = False
+
+# === 在側邊欄加入 (在 with st.sidebar: 內) ===
+if ADVANCED_FEATURES_AVAILABLE:
+    st.markdown("---")
+    st.subheader("🤖 智能參謀")
+    
+    with st.expander("需求分析"):
+        req_input = st.text_area("描述需求", height=60, key="req_input")
+        
+        if st.button("🔍 分析", key="analyze"):
+            if req_input:
+                try:
+                    pm = PersonaManager()
+                    advisor = IntelligentAdvisor(pm)
+                    analysis = advisor.analyze_requirement(req_input)
+                    st.session_state['analysis'] = analysis
+                    st.success("分析完成!")
+                except Exception as e:
+                    st.error(f"錯誤: {e}")
+    
+    if 'analysis' in st.session_state:
+        analysis = st.session_state['analysis']
+        st.text_area("推薦理由", analysis['reasoning'], height=100, key="reason")
+        
+        if analysis['recommended_personas']:
+            names = [n for n, s in analysis['recommended_personas']]
+            selected = st.multiselect("推薦角色", names, default=names[:3], key="rec_select")
+            
+            if st.button("採用", key="adopt"):
+                st.session_state['auto_personas'] = selected
+                st.success("已設定!")
+    
+    st.markdown("---")
+    st.subheader("➕ 新增角色")
+    
+    with st.expander("建立角色"):
+        name = st.text_input("名稱", key="new_name")
+        goal = st.text_area("目標", height=50, key="new_goal")
+        scope = st.text_area("範疇", height=50, key="new_scope")
+        story = st.text_area("背景", height=60, key="new_story")
+        
+        if st.button("建立", key="create"):
+            if name and goal and scope and story:
+                try:
+                    pm = PersonaManager()
+                    if pm.add_custom_persona(name, goal, scope, story):
+                        st.success(f"角色 '{name}' 建立成功!")
+                    else:
+                        st.error("名稱已存在")
+                except Exception as e:
+                    st.error(f"建立失敗: {e}")
+
+# === 修改角色選擇邏輯 ===
+# 在角色選擇區域，將 default=[] 改為：
+default_selection = []
+if 'auto_personas' in st.session_state:
+    auto_personas = st.session_state['auto_personas']
+    default_selection = [n for n in auto_personas if n in persona_names]
+if not default_selection and persona_names:
+    default_selection = [persona_names[0]]
+
+# 然後在 multiselect 中使用：
+# default=default_selection

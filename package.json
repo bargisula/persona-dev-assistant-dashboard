@@ -1,0 +1,31 @@
+{
+  "name": "persona-dev-assistant-dashboard",
+  "version": "1.0.0",
+  "description": "An intelligent persona development assistant dashboard with multi-role collaboration and AI-powered requirement analysis",
+  "main": "app.py",
+  "scripts": {
+    "start": "streamlit run app.py",
+    "setup": "python setup_project.py",
+    "fix": "python quick_fix.py",
+    "test": "python test_quick.py"
+  },
+  "keywords": [
+    "ai",
+    "chatbot",
+    "persona",
+    "streamlit",
+    "groq",
+    "assistant",
+    "collaboration"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/persona-dev-assistant-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/persona-dev-assistant-dashboard/issues"
+  },
+  "homepage": "https://github.com/your-username/persona-dev-assistant-dashboard#readme"
+}
